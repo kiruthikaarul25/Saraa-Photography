@@ -78,15 +78,18 @@ html body header.ss-nav *{
 }
 html body header.ss-nav .ss-bt{
   font-family:'Cormorant Garamond',Georgia,'Times New Roman',serif !important;
-  font-weight:600 !important;
-  font-size:1.25rem;
-  letter-spacing:.02em;
+  font-weight:500 !important;
+  font-size:1.25rem !important;
+  letter-spacing:.22em !important;
 }
 html body header.ss-nav .ss-links a{
-  font-size:.72rem !important;
+  font-size:.68rem !important;
   font-weight:400 !important;
-  letter-spacing:.18em;
+  letter-spacing:.28em !important;
   text-transform:uppercase;
+}
+@media(max-width:480px){
+  html body header.ss-nav .ss-bt{font-size:1rem !important;letter-spacing:.16em !important}
 }
 
 /* SERVICES */
@@ -471,8 +474,22 @@ Promise.all(FILES.map(load)).then(list=>{
   var p=location.pathname.replace(/\/+$/,'')||'/';
   l.querySelectorAll('a').forEach(function(a){if(a.getAttribute('href')===p)a.classList.add('on');a.addEventListener('click',function(){l.classList.remove('open');b.setAttribute('aria-expanded','false')})});
   document.addEventListener('click',function(e){if(l.classList.contains('open')&&!l.contains(e.target)&&!b.contains(e.target)){l.classList.remove('open');b.setAttribute('aria-expanded','false')}});
+
+  /* auto-close mobile menu on scroll / touch outside, and hide nav bar when scrolled down */
   var nav=document.querySelector('.ss-nav');
-  addEventListener('scroll',function(){if(l.classList.contains('open'))return;nav.classList.toggle('nav-min',scrollY>80)},{passive:true});
+  function closeMenu(){
+    if(l.classList.contains('open')){
+      l.classList.remove('open');
+      b.setAttribute('aria-expanded','false');
+    }
+  }
+  addEventListener('scroll',function(){
+    closeMenu();
+    nav.classList.toggle('nav-min',scrollY>80);
+  },{passive:true});
+  addEventListener('touchmove',function(e){
+    if(!l.contains(e.target)&&!b.contains(e.target))closeMenu();
+  },{passive:true});
 })();
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>

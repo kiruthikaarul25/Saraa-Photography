@@ -151,10 +151,16 @@ public class SecurityConfig {
             )
             // CSRF ON for the owner panel. Token is in the XSRF-TOKEN cookie; Thymeleaf
             // th:action forms get the hidden field automatically; fetch() must send X-XSRF-TOKEN.
+            // Public Select-page endpoints (register / forgot / new-login) are ignored here
+            // because the page's fetch() does not send a CSRF token.
             .csrf(csrf -> csrf
                 .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
                 .csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler())
-                .ignoringRequestMatchers("/login", "/client/login", "/gallery/**", "/owner/approval/**")
+                .ignoringRequestMatchers(
+                    "/login", "/register", "/forgot", "/client/login",
+                    "/select/new-login",
+                    "/gallery/**", "/owner/approval/**"
+                )
             )
             .addFilterBefore(loginThrottleFilter(), UsernamePasswordAuthenticationFilter.class);
 

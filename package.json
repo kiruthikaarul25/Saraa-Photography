@@ -1,0 +1,26 @@
+{
+  "name": "dream_gallery_shop",
+  "version": "1.0.0",
+  "main": "playwright.config.js",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kiruthikaarul25/Saraa-Photography.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/kiruthikaarul25/Saraa-Photography/issues"
+  },
+  "homepage": "https://github.com/kiruthikaarul25/Saraa-Photography#readme",
+  "description": "",
+  "devDependencies": {
+    "@playwright/test": "^1.65.2"
+  }
+}

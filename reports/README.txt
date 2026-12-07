@@ -1,0 +1,1 @@
+Test outputs will be saved here. Playwright HTML report is generated under reports/playwright-html when configured and run.

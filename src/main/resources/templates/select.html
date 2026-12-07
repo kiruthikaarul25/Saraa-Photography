@@ -326,7 +326,30 @@ html body a.ss-ig{bottom:calc(86px + env(safe-area-inset-bottom,0px))!important}
    </div>
    <p class="msg" role="alert"></p>
    <button type="submit" class="go"><i class="ti ti-camera"></i>Admin Login</button>
+   <p class="alt"><a href="#forgot" data-view="forgot">Forgot password? Set new password</a></p>
    <p class="alt"><a href="#register" data-view="register">New admin? Sign up</a></p>
+  </form>
+
+  <form class="view view-forgot" action="/forgot" method="post" hidden>
+   <h3>New password</h3>
+   <div class="fld">
+    <label for="fUser">Username</label>
+    <input type="text" id="fUser" name="username" placeholder="Your admin username" autocomplete="username" required>
+    <i class="ti ti-user"></i>
+   </div>
+   <div class="fld">
+    <label for="fPass">New password</label>
+    <input type="password" id="fPass" name="newPassword" placeholder="Min 6 characters" minlength="6" autocomplete="new-password" required>
+    <button type="button" class="eye" aria-label="Show password"><i class="ti ti-eye"></i></button>
+   </div>
+   <div class="fld">
+    <label for="fConf">Confirm password</label>
+    <input type="password" id="fConf" name="confirmPassword" placeholder="Confirm password" minlength="6" autocomplete="new-password" required>
+    <button type="button" class="eye" aria-label="Show password"><i class="ti ti-eye"></i></button>
+   </div>
+   <p class="msg" role="alert"></p>
+   <button type="submit" class="go"><i class="ti ti-key"></i>Send for approval</button>
+   <p class="alt">Remembered it? <a href="#admin" data-view="login">Login</a></p>
   </form>
 
   <form class="view view-register" action="/register" method="post" hidden>
@@ -438,7 +461,7 @@ auth.querySelectorAll('[data-view]').forEach(function(a){a.addEventListener('cli
 
 /* first load: #admin | #register | #forgot | #client, and ?u=<client username> from the WhatsApp link */
 var h=location.hash.replace('#',''),qs=new URLSearchParams(location.search),cu=qs.get('u');
-if(h==='register'){setMode('admin',false,h)}
+if(h==='register'||h==='forgot'){setMode('admin',false,h)}
 else if(h==='admin'){setMode('admin',false)}
 else if(h==='client'){setMode('client',false)}
 else if(state.admin){setMode('admin',false)}      /* came back to Select while admin is logged in -> Continue / New login */

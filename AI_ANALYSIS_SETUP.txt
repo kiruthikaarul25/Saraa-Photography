@@ -1,0 +1,7 @@
+AI BUG ANALYSIS (OPTIONAL)
+==========================
+This starter ZIP does not include an AI API key or call an AI service.
+To add AI analysis safely, first collect test logs and remove passwords, tokens,
+customer names, phone numbers, private gallery links, and photo metadata.
+Then connect a chosen AI provider using an environment variable (never hard-code
+the key in source code). AI suggestions must be reviewed before applying fixes.

@@ -1,6 +1,8 @@
 package com.shop.service;
 
 import jakarta.mail.internet.MimeMessage;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
@@ -10,13 +12,21 @@ import org.springframework.web.util.HtmlUtils;
 @Service
 public class OwnerNotificationService {
 
+    private static final Logger log = LoggerFactory.getLogger(OwnerNotificationService.class);
+
     private final JavaMailSender mailSender;
 
-    @Value("${app.notification.owner-email}")
+    @Value("${app.notification.owner-email:}")
     private String ownerEmail;
 
-    @Value("${app.mail.from}")
+    @Value("${app.mail.from:}")
     private String senderEmail;
+
+    @Value("${spring.mail.username:}")
+    private String smtpUsername;
+
+    @Value("${spring.mail.password:}")
+    private String smtpPassword;
 
     @Value("${app.base-url:http://localhost:8765}")
     private String baseUrl;
@@ -25,8 +35,31 @@ public class OwnerNotificationService {
         this.mailSender = mailSender;
     }
 
+    /** Returns the name of the first missing setting, or null when everything is set. */
+    private String missingSetting() {
+        if (smtpUsername == null || smtpUsername.isBlank()) return "MAIL_USERNAME";
+        if (smtpPassword == null || smtpPassword.isBlank()) return "MAIL_PASSWORD";
+        if (senderEmail == null || senderEmail.isBlank()) return "MAIL_FROM";
+        if (ownerEmail == null || ownerEmail.isBlank()) return "OWNER_NOTIFICATION_EMAIL";
+        return null;
+    }
+
+    private static Throwable rootCause(Throwable t) {
+        Throwable r = t;
+        while (r.getCause() != null && r.getCause() != r) r = r.getCause();
+        return r;
+    }
+
     public void sendApprovalRequest(
             String type, String username, String rawToken) {
+
+        // 1) Settings check: tells exactly which environment variable is missing
+        String missing = missingSetting();
+        if (missing != null) {
+            log.error("Approval email NOT sent: environment variable {} is not set.", missing);
+            throw new IllegalStateException(
+                    "Could not send approval email: " + missing + " is not set on the server.");
+        }
 
         String requestType = "SIGNUP".equals(type)
                 ? "New Admin Signup"
@@ -73,8 +106,14 @@ public class OwnerNotificationService {
             mailSender.send(message);
 
         } catch (Exception ex) {
+            Throwable root = rootCause(ex);
+            log.error("Approval email failed. Root cause: {}: {}",
+                    root.getClass().getSimpleName(), root.getMessage(), ex);
+            // The reason is shown on the page so it is easy to fix.
+            // After the mail works, replace this with the plain message if you prefer.
             throw new IllegalStateException(
-                    "Could not send approval email.", ex);
+                    "Could not send approval email (" + root.getClass().getSimpleName()
+                            + ": " + root.getMessage() + ")", ex);
         }
     }
 }

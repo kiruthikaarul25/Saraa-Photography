@@ -93,24 +93,30 @@ html{background:var(--k-bg);min-height:100%}
 a{color:inherit;text-decoration:none}
 body{font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:var(--k-text);min-height:100vh;overflow-x:hidden;padding:96px 16px 16px;background:radial-gradient(600px 420px at 90% -5%,var(--k-glowa),transparent 70%),radial-gradient(560px 420px at 5% 105%,var(--k-glowb),transparent 70%),var(--k-bg);background-attachment:fixed;transition:background .3s,color .3s}
 
-.wrap{max-width:1380px;margin:0 auto;height:calc(100vh - 112px);min-height:560px;display:grid;grid-template-columns:46% 1fr;gap:18px}
+.wrap{max-width:1380px;margin:0 auto;height:calc(100vh - 112px);min-height:560px;display:grid;grid-template-columns:1fr 46%;gap:18px}
 
-/* ---- LEFT: PHOTOS + CLAY FRAMES ---- */
-.photo{position:relative;container-type:size;border-radius:var(--k-r);overflow:hidden;background:var(--k-card);box-shadow:var(--k-out)}
-.slide{position:absolute;inset:0;background-size:cover;background-position:50% 30%;opacity:0;transform:scale(1.04);transition:opacity 1.2s ease,transform 7s ease-out}
-.slide.on{opacity:1;transform:scale(1.12)}
-.photo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(30,10,20,0) 45%,rgba(30,10,20,.6) 100%);pointer-events:none}
-.frame{position:absolute;z-index:3;aspect-ratio:4/5;padding:7px;background:var(--k-card);border-radius:var(--k-r);box-shadow:var(--k-out)}
-html[data-theme="light"] .frame{background:#fff}
-.frame img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 25%;border-radius:14px;background:var(--k-field)}
-.f1{left:5cqw;top:4cqh;width:25cqh;transform:rotate(-4deg);z-index:3}
-.f2{left:28cqw;top:22cqh;width:27cqh;transform:rotate(3deg);z-index:4}
-.f3{left:9cqw;top:44cqh;width:28cqh;transform:rotate(-2.5deg);z-index:5}
-.hey{position:absolute;left:28px;bottom:26px;z-index:3;color:#fff;font-weight:800;font-size:clamp(38px,7cqh,64px);line-height:1;letter-spacing:-.02em;text-shadow:0 2px 24px rgba(60,20,30,.45)}
-.hey span{color:#ffd0e3}
-.dots{position:absolute;right:24px;bottom:30px;z-index:3;display:flex;gap:7px}
-.dots button{width:9px;height:9px;border:0;border-radius:99px;background:rgba(255,255,255,.5);cursor:pointer;padding:0;transition:width .3s,background .3s}
-.dots button.on{width:26px;background:#fff}
+/* ---- LEFT: LAYERED COLLAGE PANEL ---- */
+.photo{order:2;position:relative;container-type:inline-size;border-radius:var(--k-r);overflow:hidden;background:var(--k-card);box-shadow:var(--k-out)}
+.photo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(30,10,20,0) 55%,rgba(30,10,20,.7) 100%);pointer-events:none;z-index:5}
+
+.tile{position:absolute;border-radius:8px;overflow:hidden;background:var(--k-field);
+ border:6px solid #fff;box-shadow:0 18px 38px rgba(0,0,0,.45);
+ transition:transform .5s cubic-bezier(.2,.7,.2,1),rotate .5s cubic-bezier(.2,.7,.2,1),box-shadow .5s;
+ animation:drift 7s ease-in-out infinite}
+.tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 25%;transition:opacity .8s ease}
+
+.t1{width:54%;height:44%;left:4%;top:4%;rotate:-5deg;z-index:1}
+.t2{width:46%;height:40%;right:5%;top:10%;rotate:4deg;z-index:2;animation-delay:-2s}
+.t3{width:50%;height:40%;left:10%;top:36%;rotate:3deg;z-index:3;animation-delay:-4s}
+.t4{width:44%;height:38%;right:6%;top:44%;rotate:-4deg;z-index:4;animation-delay:-1s}
+
+/* hover: photo munnadi vandhu straight aagum */
+.tile:hover{rotate:0deg;transform:scale(1.07);z-index:10;box-shadow:0 26px 54px rgba(0,0,0,.55)}
+
+@keyframes drift{0%,100%{translate:0 0}50%{translate:0 -8px}}
+
+.lets{position:absolute;left:28px;right:28px;bottom:26px;z-index:6;color:#fff;font-family:var(--serif);font-weight:500;font-size:clamp(1.6rem,4cqw + 1rem,2.6rem);line-height:1.1;text-shadow:0 2px 24px rgba(60,20,30,.55)}
+.lets span{color:#ffd0e3;font-style:italic}
 
 /* ---- RIGHT: CONTACT PANEL ---- */
 .right{border-radius:var(--k-r);background:var(--k-card);box-shadow:var(--k-out);overflow-y:auto;overflow-x:hidden;padding:30px clamp(18px,3vw,36px) 84px;scrollbar-width:thin;scrollbar-color:var(--k-pink2) transparent}
@@ -185,11 +191,11 @@ html[data-theme="dark"] .pc{background:var(--k-bar)}
 
 @media(max-width:900px){
  .wrap{height:auto;display:flex;flex-direction:column}
- .photo{height:600px;flex:none}
+ .photo{order:0;height:600px;flex:none}
  .right{overflow:visible;padding-bottom:90px}
 }
 @media(max-width:480px){body{padding:84px 12px 12px}.fgrid{grid-template-columns:1fr}.fg.full{grid-column:auto}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01ms!important;transition-delay:0s!important}.slide{transform:none!important}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01ms!important;transition-delay:0s!important}}
 </style>
 <link rel="stylesheet" href="/css/saara-nav.css?v=1">
 <style id="ss-nav-blur">
@@ -202,11 +208,11 @@ html[data-theme="light"] body .ss-nav::before{background:rgba(255,255,255,.34);b
 <style id="lux-theme">
 :root{--serif:'Cormorant Garamond','Playfair Display',Georgia,'Times New Roman',serif;--sans:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--k-r:6px}
 body{font-weight:300;letter-spacing:.01em;-webkit-font-smoothing:antialiased}
-.head h1,.pc h3,.ci h3,.hey{font-family:var(--serif)!important}
+.head h1,.pc h3,.ci h3,.lets{font-family:var(--serif)!important}
 .head h1{font-weight:500;font-size:clamp(2.2rem,4.2vw,3.4rem);letter-spacing:.02em;line-height:1.1}
 .pc h3{font-weight:600;font-size:clamp(1.5rem,2.2vw,1.9rem);letter-spacing:.01em}
 .ci h3{font-weight:600;font-size:1.3rem}
-.hey{font-weight:500;letter-spacing:.02em;font-size:clamp(42px,8cqh,72px)}
+.lets{font-weight:500;letter-spacing:.02em}
 .head p,.pd{font-weight:300;line-height:1.85}
 .head small,.badge,.ci small,.fg label{font-family:var(--sans);font-weight:500;letter-spacing:.28em}
 .go{font-family:var(--sans);font-weight:500;font-size:.72rem;letter-spacing:.3em;padding:16px}
@@ -253,12 +259,13 @@ html body a.ss-ig{bottom:calc(86px + env(safe-area-inset-bottom,0px))!important}
 
 <div class="wrap">
 
+ <!-- LEFT: layered collage photos -->
  <div class="photo" id="photo">
-  <div class="frame f1"><img alt=""></div>
-  <div class="frame f2"><img alt=""></div>
-  <div class="frame f3"><img alt=""></div>
-  <p class="hey">Hey,<br><span>it&rsquo;s Saara!</span></p>
-  <div class="dots" id="dots"></div>
+  <div class="tile t1"><img src="/images/saara-10.jpg" alt=""></div>
+  <div class="tile t2"><img src="/images/saara-19.jpg" alt=""></div>
+  <div class="tile t3"><img src="/images/saara-04.jpg" alt=""></div>
+  <div class="tile t4"><img src="/images/wall6.jpg" alt=""></div>
+  <p class="lets">Let&rsquo;s create<br><span>something beautiful</span></p>
  </div>
 
  <div class="right" id="right"
@@ -338,7 +345,6 @@ html body a.ss-ig{bottom:calc(86px + env(safe-area-inset-bottom,0px))!important}
 
 <script src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.js"></script>
 <script>
-var PHOTOS=['/images/saara-03.jpg','/images/saara-05.jpg','/images/saara-10.jpg','/images/saara-18.jpg','/images/saara-19.jpg','/images/wall6.jpg','/images/saara-04.jpg'];
 var reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 /* calendar */
@@ -349,19 +355,24 @@ if(typeof flatpickr!=='undefined'){
 /* scroll to the form when a success / error message is shown */
 (function(){var m=document.querySelector('#booking .message');if(m){var b=document.getElementById('booking');setTimeout(function(){b.scrollIntoView({block:'center'})},50)}})();
 
-/* photo slideshow + frames */
-var ph=document.getElementById('photo'),dots=document.getElementById('dots'),slides=[],cur=0,timer;
-PHOTOS.forEach(function(src,i){
- var d=document.createElement('div');d.className='slide';d.style.backgroundImage="url('"+src+"')";ph.insertBefore(d,ph.firstChild);slides.push(d);
- var b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Photo '+(i+1));b.onclick=function(){show(i);restart();};dots.appendChild(b);
-});
-var fr=[].slice.call(document.querySelectorAll('.frame img'));
-function frames(){fr.forEach(function(im,k){var s=PHOTOS[(cur+1+k)%PHOTOS.length];if(im.getAttribute('src')===s)return;im.setAttribute('src',s);if(im.animate&&!reduce)im.animate([{opacity:0},{opacity:1}],{duration:700});});}
-function show(i){cur=i;frames();slides.forEach(function(s,k){s.classList.toggle('on',k===i)});[].forEach.call(dots.children,function(b,k){b.classList.toggle('on',k===i)});}
-function restart(){clearInterval(timer);timer=setInterval(function(){show((cur+1)%slides.length)},4500);}
-show(0);restart();
+/* collage tiles: slowly swap photos, staggered */
+(function(){
+ var POOL=['/images/saara-03.jpg','/images/saara-05.jpg','/images/saara-10.jpg','/images/saara-18.jpg','/images/saara-19.jpg','/images/wall6.jpg','/images/saara-04.jpg'];
+ if(reduce) return;
+ var imgs=[].slice.call(document.querySelectorAll('.tile img')),next=0;
+ imgs.forEach(function(im,i){
+  setInterval(function(){
+   var src,guard=0;
+   do{src=POOL[next++%POOL.length];guard++}while(guard<POOL.length&&imgs.some(function(x){return x.getAttribute('src')===src}));
+   im.style.opacity=0;
+   setTimeout(function(){im.setAttribute('src',src);im.style.opacity=1},800);
+  },6000+i*1500);
+ });
+})();
+
+/* entrance animation */
 if(!reduce&&document.documentElement.animate){
- document.querySelectorAll('.frame').forEach(function(f,i){var tr=getComputedStyle(f).transform;f.animate([{opacity:0,transform:tr+' translateY(40px) scale(.92)'},{opacity:1,transform:tr}],{duration:900,delay:300+i*220,easing:'cubic-bezier(.2,.7,.2,1)',fill:'backwards'});});
+ document.querySelectorAll('.tile').forEach(function(t,i){t.animate([{opacity:0,transform:'translateY(30px) scale(.95)'},{opacity:1,transform:'none'}],{duration:900,delay:200+i*160,easing:'cubic-bezier(.2,.7,.2,1)',fill:'backwards'});});
  document.querySelectorAll('.pc').forEach(function(c,i){c.animate([{opacity:0,transform:'translateY(34px)'},{opacity:1,transform:'none'}],{duration:800,delay:300+i*160,easing:'cubic-bezier(.2,.7,.2,1)',fill:'backwards'});});
 }
 </script>

@@ -33,36 +33,27 @@ public class OwnerApprovalController {
             model.addAttribute("action", "reject".equals(action) ? "reject" : "accept");
             return "owner/approval-review";
         } catch (IllegalArgumentException ex) {
-            return result(model, false, ex.getMessage());
+            return "redirect:/select?approval=expired#admin";
         }
     }
 
     @PostMapping("/{token}/accept")
-    public String accept(@PathVariable("token") String token, Model model) {
+    public String accept(@PathVariable("token") String token) {
         try {
-            String type = approvalService.approve(token);
-            return result(model, true, "SIGNUP".equals(type)
-                    ? "Accepted. The admin account has been created."
-                    : "Accepted. The password has been updated.");
+            approvalService.approve(token);
+            return "redirect:/select?approval=accepted#admin";
         } catch (IllegalArgumentException ex) {
-            return result(model, false, ex.getMessage());
+            return "redirect:/select?approval=expired#admin";
         }
     }
 
     @PostMapping("/{token}/reject")
-    public String reject(@PathVariable("token") String token, Model model) {
+    public String reject(@PathVariable("token") String token) {
         try {
             approvalService.reject(token);
-            return result(model, true,
-                    "Rejected. No account was created and the old password is unchanged.");
+            return "redirect:/select?approval=rejected#admin";
         } catch (IllegalArgumentException ex) {
-            return result(model, false, ex.getMessage());
+            return "redirect:/select?approval=expired#admin";
         }
-    }
-
-    private String result(Model model, boolean success, String message) {
-        model.addAttribute("success", success);
-        model.addAttribute("message", message);
-        return "owner/approval-result";
     }
 }

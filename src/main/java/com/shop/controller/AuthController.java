@@ -3,6 +3,8 @@ package com.shop.controller;
 import com.shop.model.Owner;
 import com.shop.service.ApprovalService;
 import com.shop.service.OwnerService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
@@ -24,6 +26,8 @@ import java.util.regex.Pattern;
  */
 @Controller
 public class AuthController {
+
+    private static final Logger log = LoggerFactory.getLogger(AuthController.class);
 
     private static final Pattern USERNAME = Pattern.compile("^[A-Za-z0-9._-]{3,30}$");
 
@@ -70,6 +74,8 @@ public class AuthController {
         } catch (IllegalArgumentException ex) {
             return reply(HttpStatus.CONFLICT, false, ex.getMessage());
         } catch (Exception ex) {
+            // Full error (with the real cause, e.g. SMTP auth failed) goes to the console only.
+            log.error("Admin signup failed while sending approval email", ex);
             return reply(HttpStatus.SERVICE_UNAVAILABLE, false,
                 ex.getMessage() == null ? "Could not send approval email." : ex.getMessage());
         }
@@ -108,6 +114,7 @@ public class AuthController {
             approvalService.requestPasswordChange(owner.get().getEmail(), owner.get().getName(), newPassword);
             return reply(HttpStatus.OK, true, okMessage);
         } catch (Exception ex) {
+            log.error("Password change request failed while sending approval email", ex);
             return reply(HttpStatus.SERVICE_UNAVAILABLE, false,
                 ex.getMessage() == null ? "Could not send approval email." : ex.getMessage());
         }
@@ -122,8 +129,12 @@ public class AuthController {
             return "Password must be at least 6 characters.";
         if (!password.equals(confirmPassword))
             return "Passwords do not match.";
-        if (ownerService.emailExists(username.trim().toLowerCase()))
-            return "This username is already taken. Please login.";
+        String u = username.trim();
+        // "admin" / "niki" are shortcuts for the owner (see CustomUserDetailsService),
+        // so they can never be registered as a separate new account.
+        if (u.equalsIgnoreCase("admin") || u.equalsIgnoreCase("niki")
+                || ownerService.emailExists(u.toLowerCase()))
+            return "This username is already taken. Please login (or use 'Forgot password').";
         return null;
     }
 
