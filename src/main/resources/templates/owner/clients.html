@@ -426,7 +426,7 @@ html body a.ss-ig{bottom:calc(86px + env(safe-area-inset-bottom,0px))!important}
                         <th>Couple Name</th>
                         <th>Phone</th>
                         <th>Wedding Date</th>
-                        <th>Status</th>
+                        
                         <th>Actions</th>
                     </tr>
                 </thead>
@@ -435,21 +435,7 @@ html body a.ss-ig{bottom:calc(86px + env(safe-area-inset-bottom,0px))!important}
                         <td><span class="couple-name" th:text="${client.coupleName}"></span></td>
                         <td th:text="${client.phone}"></td>
                         <td th:text="${client.weddingDate}"></td>
-                        <td>
-                            <span class="badge"
-                                th:classappend="${client.status == 'pending'} ? 'badge-pending' :
-                                               (${client.status == 'active'}    ? 'badge-active'    :
-                                               (${client.status == 'selecting'} ? 'badge-selecting' :
-                                               (${client.status == 'paid'}      ? 'badge-paid'      : 'badge-done')))">
-                                <i class="ti"
-                                   th:classappend="${client.status == 'pending'}    ? 'ti-clock'        :
-                                                  (${client.status == 'active'}    ? 'ti-circle-check' :
-                                                  (${client.status == 'selecting'} ? 'ti-photo'        :
-                                                  (${client.status == 'paid'}      ? 'ti-coin'         : 'ti-check')))">
-                                </i>
-                                <span th:text="${client.status}"></span>
-                            </span>
-                        </td>
+                   
                         <td>
                             <a th:href="@{/clients/{id}(id=${client.id})}" class="btn-view">
                                 <i class="ti ti-eye"></i>View

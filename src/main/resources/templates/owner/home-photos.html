@@ -333,7 +333,28 @@ select optgroup { background: var(--card); color: var(--pink); font-weight: 700;
     max-height: 240px; overflow-y: auto; padding: 8px; list-style: none;
     border-radius: var(--r); background: var(--card); box-shadow: var(--out);
 }
-.csel-list::-webkit-scrollbar { width: 0; }
+.csel-list {
+    scrollbar-width: thin;
+    scrollbar-color: var(--pink) var(--field);
+}
+
+.csel-list::-webkit-scrollbar {
+    width: 6px;
+}
+
+.csel-list::-webkit-scrollbar-track {
+    background: var(--field);
+    border-radius: 10px;
+}
+
+.csel-list::-webkit-scrollbar-thumb {
+    background: var(--pink);
+    border-radius: 10px;
+}
+
+.csel-list::-webkit-scrollbar-thumb:hover {
+    background: var(--pink-deep);
+}
 .csel.open .csel-list { display: block; animation: saaraPop .18s ease; }
 .csel-list li { padding: 11px 14px; margin-bottom: 4px; border-radius: 14px; cursor: pointer; font-size: .82rem; font-weight: 400; color: var(--sub); transition: all .15s; }
 .csel-list li:last-child { margin-bottom: 0; }
@@ -549,7 +570,7 @@ html body a.ss-ig{bottom:calc(86px + env(safe-area-inset-bottom,0px))!important}
         </div>
 
         <form th:action="@{/owner/home-categories/add}" method="post" class="add-topic" id="topicForm">
-            <input type="text" id="topicInput" name="label" maxlength="60" placeholder="Pudhu topic (e.g. Engagement, Baby Shoot)" required>
+            <input type="text" id="topicInput" name="label" maxlength="60" placeholder="(e.g. Engagement, Baby Shoot)" required>
             <button type="submit" class="btn"><i class="ti ti-plus"></i>Add Topic</button>
         </form>
     </div>
@@ -617,8 +638,6 @@ html body a.ss-ig{bottom:calc(86px + env(safe-area-inset-bottom,0px))!important}
                 </div>
 
                 <form th:action="@{/owner/home-photos/group/{k}/edit(k=${g.key})}" method="post" enctype="multipart/form-data" class="edit-form">
-                    <label class="replace">Slide title (optional)</label>
-                    <input type="text" name="title" th:value="${g.title}" maxlength="150" placeholder="Slide title (optional)">
 
                     <label class="replace">Topic</label>
                     <select name="category" class="sel">
@@ -823,9 +842,9 @@ chips.addEventListener('click', async e => {
     const chip = x.closest('.chip');
 
     if (!await saaraConfirm(
-        'Indha topic-ah delete pannalaama? Photos-um slides-um appadiye irukkum?',
+       
         'Delete topic?',
-        'Delete topic'
+        
     )) return;
 
     try {

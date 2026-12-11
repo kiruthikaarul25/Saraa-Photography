@@ -2,12 +2,15 @@ package com.shop.controller;
 
 import com.shop.model.*;
 import com.shop.service.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -15,6 +18,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
 import java.io.*;
 import java.nio.file.*;
@@ -27,6 +31,8 @@ import java.util.zip.ZipOutputStream;
 
 @Controller
 public class PhotoController {
+
+    private static final Logger log = LoggerFactory.getLogger(PhotoController.class);
 
     @Autowired private PhotoService photoService;
     @Autowired private AlbumService albumService;
@@ -72,6 +78,9 @@ public class PhotoController {
     }
 
     // ─── Upload Submit (called many times: 15 photos per request) ───
+    // CHANGE: every file is logged. If NOTHING could be saved, the request now
+    // fails with HTTP 500 (so the upload page shows "failed" instead of fake success).
+    // If only some files fail, the saved ones are kept and the failures are logged.
     @PostMapping("/owner/upload")
     public String uploadPhotos(
             @RequestParam("files") List<MultipartFile> files,
@@ -81,6 +90,8 @@ public class PhotoController {
             Authentication auth) throws IOException {
         Owner owner = ownerService.getLoggedInOwner(auth.getName());
         Client client = clientService.getById(clientId).orElseThrow();
+
+        log.info("Upload request: clientId={}, files={}", clientId, files.size());
 
         Album saved;
         if (albumId != null) {
@@ -102,14 +113,44 @@ public class PhotoController {
             }
         }
 
+        int attempted = 0;
+        int ok = 0;
+        String lastError = null;
+
         for (MultipartFile file : files) {
-            if (!file.isEmpty()) {
+            if (file.isEmpty()) {
+                log.warn("Upload skipped (empty file): {}", file.getOriginalFilename());
+                continue;
+            }
+            attempted++;
+            try {
                 Photo photo = photoService.uploadPhoto(file, saved, owner);
-                if (photo != null) {
+                if (photo == null) {
+                    // uploadPhoto() returned null = it rejected the file (type/size/duplicate...)
+                    lastError = "Rejected by PhotoService: " + file.getOriginalFilename();
+                    log.warn("Upload REJECTED (uploadPhoto returned null): name={}, size={}, type={}",
+                            file.getOriginalFilename(), file.getSize(), file.getContentType());
+                    continue;
+                }
+                ok++;
+                try {
                     // thumbnail + HD preview are built in the background
                     watermarkService.pregenerate(photoService.fullPath(photo));
+                } catch (Exception ex) {
+                    // photo is already saved - a preview problem must not fail the upload
+                    log.warn("Preview generation failed for {}: {}", file.getOriginalFilename(), ex.getMessage());
                 }
+            } catch (Exception ex) {
+                lastError = ex.getClass().getSimpleName() + ": " + ex.getMessage();
+                log.error("Upload FAILED for file " + file.getOriginalFilename(), ex);
             }
+        }
+
+        log.info("Upload done: clientId={}, attempted={}, saved={}", clientId, attempted, ok);
+
+        if (attempted > 0 && ok == 0) {
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,
+                    "No photo could be saved. " + (lastError == null ? "" : lastError));
         }
         return "redirect:/clients/" + clientId;
     }

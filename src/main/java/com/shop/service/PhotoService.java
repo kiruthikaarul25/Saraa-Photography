@@ -2,6 +2,8 @@ package com.shop.service;
 
 import com.shop.model.*;
 import com.shop.repository.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -16,6 +18,9 @@ import java.util.concurrent.atomic.AtomicLong;
 
 @Service
 public class PhotoService {
+
+    private static final Logger log = LoggerFactory.getLogger(PhotoService.class);
+
     @Autowired
     private PhotoRepository photoRepository;
     @Autowired
@@ -23,6 +28,14 @@ public class PhotoService {
 
     @Value("${app.upload.dir:uploads/photos}")
     private String uploadDir;
+
+    /**
+     * true  = same file (same name + size) already in the same album is skipped (returns null)
+     * false = every upload is saved, even if the same photo is already there (DEFAULT)
+     * Change in application.properties:  app.upload.skip-duplicates=true
+     */
+    @Value("${app.upload.skip-duplicates:false}")
+    private boolean skipDuplicates;
 
     /** Makes every saved file name unique even when many uploads run in parallel. */
     private static final AtomicLong SEQ = new AtomicLong();
@@ -38,8 +51,9 @@ public class PhotoService {
     }
 
     /**
-     * Saves one photo. Returns null when the same file (same name + size) is
-     * already in this album (e.g. a retried batch).
+     * Saves one photo.
+     * Returns null ONLY when app.upload.skip-duplicates=true and the same file
+     * (same name + size) is already in this album (e.g. a retried batch).
      */
     public Photo uploadPhoto(MultipartFile file,
             Album album, Owner owner) throws IOException {
@@ -50,8 +64,11 @@ public class PhotoService {
         String rawName = file.getOriginalFilename() == null ? "photo.jpg" : file.getOriginalFilename();
         String original = rawName.replaceAll("[^a-zA-Z0-9._-]", "_");
 
-        if (photoRepository.existsByAlbumIdAndFilenameEndingWithAndFileSizeAndIsDeletedFalse(
-                album.getId(), "_" + original, file.getSize())) {
+        if (skipDuplicates
+                && photoRepository.existsByAlbumIdAndFilenameEndingWithAndFileSizeAndIsDeletedFalse(
+                        album.getId(), "_" + original, file.getSize())) {
+            log.info("Duplicate skipped: {} ({} bytes) already in album {}",
+                    original, file.getSize(), album.getId());
             return null;
         }
 
@@ -68,7 +85,9 @@ public class PhotoService {
         photo.setFilePath(uploadDir + "/" + filename);  // uploads/photos/filename.jpg
         photo.setFileSize(file.getSize());
         photo.setIsDeleted(false);
-        return photoRepository.save(photo);
+        Photo savedPhoto = photoRepository.save(photo);
+        log.info("Photo saved: id={}, file={}", savedPhoto.getId(), filePath);
+        return savedPhoto;
     }
 
     public List<Photo> getPhotosByAlbum(int albumId) {
