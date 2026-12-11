@@ -1,4 +1,3 @@
-
 package com.shop.controller;
 
 import com.shop.model.*;
@@ -132,7 +131,8 @@ public class ClientController {
                 "successMessage",
                 "Client added successfully!");
 
-        return "redirect:/clients";
+        // CHANGED: go to the View Client page of the new client
+        return "redirect:/clients/" + client.getId();
     }
 
     @GetMapping("/{id}")
